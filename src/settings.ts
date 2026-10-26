@@ -115,6 +115,32 @@ export class VaultMateSettingTab extends PluginSettingTab {
 			},
 			{
 				type: "group",
+				heading: "Month and week notes",
+				items: [
+					{
+						name: "Monthly note template",
+						desc: "Templater template used when the VaultMate app asks for a month's note that does not exist yet. It needs the Templater plugin.",
+						control: { type: "file", key: "periodic.monthlyTemplate", placeholder: DEFAULT_SETTINGS.periodic.monthlyTemplate, filter: (file) => file.extension === "md" },
+					},
+					{
+						name: "Monthly notes folder",
+						desc: "Folder of the monthly notes, named like 2026-10.",
+						control: { type: "folder", key: "periodic.monthlyFolder", placeholder: DEFAULT_SETTINGS.periodic.monthlyFolder },
+					},
+					{
+						name: "Weekly note template",
+						desc: "Templater template used when the VaultMate app asks for a week's note that does not exist yet. It needs the Templater plugin.",
+						control: { type: "file", key: "periodic.weeklyTemplate", placeholder: DEFAULT_SETTINGS.periodic.weeklyTemplate, filter: (file) => file.extension === "md" },
+					},
+					{
+						name: "Weekly notes folder",
+						desc: "Folder of the weekly notes, named like 2026-W43.",
+						control: { type: "folder", key: "periodic.weeklyFolder", placeholder: DEFAULT_SETTINGS.periodic.weeklyFolder },
+					},
+				],
+			},
+			{
+				type: "group",
 				heading: "Decision journal",
 				items: [
 					{

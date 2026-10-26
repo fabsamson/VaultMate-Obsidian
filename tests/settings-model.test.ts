@@ -44,6 +44,7 @@ describe("normalizeSettings", () => {
 			journal: { enabled: false, decisionTag: "choix", predictionTag: "pari" },
 			ideas: { enabled: false, tag: "idee", newNoteFolder: "Ideas", newNoteTemplate: "Templates/Idea.md", seedSubtag: "projet" },
 			projects: { enabled: false, tag: "projet", tracksTitle: "🧭 Pistes", newProjectFolder: "Work", newProjectTemplate: "Templates/Project.md" },
+			periodic: { monthlyTemplate: "T/m.md", monthlyFolder: "Logs/M", weeklyTemplate: "T/w.md", weeklyFolder: "Logs/W" },
 			ai: { enabled: false, baseUrl: "http://localhost:1234/v1", model: "local", apiKeySecret: "kotoba-key", actionsFolder: "Prompts/AI" },
 			aiState: { confirmed: { "Prompts/AI/A.md": ["note", "properties"] }, notInterested: { movie: ["Heat"] }, counts: { "Prompts/AI/A.md": 3 } },
 			collections: { folder: "Media", typeProperty: "kind", ratingProperty: "score" },

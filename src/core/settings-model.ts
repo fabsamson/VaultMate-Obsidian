@@ -36,6 +36,14 @@ export interface ProjectsSettings {
 	newProjectTemplate: string;
 }
 
+/** Where the monthly and weekly notes of the VaultMate app links are created, and from which Templater templates. */
+export interface PeriodicSettings {
+	monthlyTemplate: string;
+	monthlyFolder: string;
+	weeklyTemplate: string;
+	weeklyFolder: string;
+}
+
 export interface AiSettings {
 	enabled: boolean;
 	/** OpenAI-compatible base URL; HTTPS except for a local server. */
@@ -119,6 +127,7 @@ export interface VaultMateSettings {
 	journal: JournalSettings;
 	ideas: IdeasSettings;
 	projects: ProjectsSettings;
+	periodic: PeriodicSettings;
 	ai: AiSettings;
 	aiState: AiState;
 	collections: CollectionsSettings;
@@ -134,6 +143,7 @@ export const DEFAULT_SETTINGS: VaultMateSettings = {
 	journal: { enabled: true, decisionTag: "decision", predictionTag: "prediction" },
 	ideas: { enabled: true, tag: "idea", newNoteFolder: "", newNoteTemplate: "", seedSubtag: "" },
 	projects: { enabled: true, tag: "project", tracksTitle: "\u{1F9ED} Tracks", newProjectFolder: "", newProjectTemplate: "" },
+	periodic: { monthlyTemplate: "60-Templates/monthly.md", monthlyFolder: "30-Journal/Logs/Monthly", weeklyTemplate: "60-Templates/weekly_template.md", weeklyFolder: "30-Journal/Logs/Weekly" },
 	ai: { enabled: true, baseUrl: "https://api.openai.com/v1", model: "gpt-5.6-luna", apiKeySecret: "", actionsFolder: "VaultMate/AI actions" },
 	aiState: { confirmed: {}, notInterested: {}, counts: {} },
 	collections: { folder: "", typeProperty: "type", ratingProperty: "rating" },
@@ -305,6 +315,10 @@ export function normalizeSettings(value: unknown): VaultMateSettings {
 	const propertyName = (raw: unknown, fallback: string): string => (typeof raw === "string" && validatePropertyName(raw.trim()) === undefined ? raw.trim() : fallback);
 	let names = [propertyName(loc.latitudeProperty, locDefaults.latitudeProperty), propertyName(loc.longitudeProperty, locDefaults.longitudeProperty), propertyName(loc.labelProperty, locDefaults.labelProperty)];
 	if (validateDistinctProperties(names)) names = [locDefaults.latitudeProperty, locDefaults.longitudeProperty, locDefaults.labelProperty];
+	const periodic = isRecord(value) && isRecord(value.periodic) ? value.periodic : {};
+	const periodicDefaults = DEFAULT_SETTINGS.periodic;
+	const periodicTemplate = (raw: unknown, fallback: string): string => (typeof raw === "string" && cleanFolderPath(raw) !== "" ? cleanFolderPath(raw) : fallback);
+	const periodicFolder = (raw: unknown, fallback: string): string => (typeof raw === "string" ? cleanFolderPath(raw) : fallback);
 	const ctx = isRecord(value) && isRecord(value.context) ? value.context : {};
 	const ctxDefaults = DEFAULT_SETTINGS.context;
 	const stringList = (raw: unknown, clean: (item: string) => string): string[] | undefined =>
@@ -320,6 +334,12 @@ export function normalizeSettings(value: unknown): VaultMateSettings {
 		ui: {
 			animations: typeof ui.animations === "boolean" ? ui.animations : DEFAULT_SETTINGS.ui.animations,
 			banner: typeof ui.banner === "boolean" ? ui.banner : DEFAULT_SETTINGS.ui.banner,
+		},
+		periodic: {
+			monthlyTemplate: periodicTemplate(periodic.monthlyTemplate, periodicDefaults.monthlyTemplate),
+			monthlyFolder: periodicFolder(periodic.monthlyFolder, periodicDefaults.monthlyFolder),
+			weeklyTemplate: periodicTemplate(periodic.weeklyTemplate, periodicDefaults.weeklyTemplate),
+			weeklyFolder: periodicFolder(periodic.weeklyFolder, periodicDefaults.weeklyFolder),
 		},
 		contextState: { notUseful: cleanPairs(ctxState.notUseful) },
 		context: {
