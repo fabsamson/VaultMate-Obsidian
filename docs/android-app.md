@@ -55,3 +55,10 @@ A third link asks Obsidian to create today's daily note:
 `obsidian://vaultmate-daily?vault=<vault name>&back=app`
 
 The plugin runs the Daily notes core plugin's own command (open or create today's note, with your template), waits up to 10 seconds for the note to exist, then, with `back=app` on mobile, opens `vaultmate://back?kind=daily&result=done`. If the Daily notes core plugin is turned off or the note does not appear, a message says so and the result is `error`. The link never writes anything itself.
+
+Two more links ask for the note of a month or of an ISO week:
+
+`obsidian://vaultmate-monthly?vault=<vault name>&month=<YYYY-MM>&back=app`
+`obsidian://vaultmate-weekly?vault=<vault name>&week=<GGGG-Www>&back=app`
+
+The plugin opens `<folder>/<period>.md` when it exists; otherwise it creates it from its template with the [Templater](https://github.com/SilentVoid13/Templater) plugin, then opens it. The folders and templates are in the settings, under **Month and week notes**. With `back=app` on mobile it then opens `vaultmate://back?kind=<monthly|weekly>&result=done`, or `result=failed&reason=<bad-period|no-templater|no-template|create-failed|not-created>` after a message saying what is missing. VaultMate never writes the note itself: the template does.
