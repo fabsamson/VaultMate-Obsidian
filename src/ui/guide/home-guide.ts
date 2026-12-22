@@ -55,7 +55,7 @@ export const HOME_GUIDE: Guide = {
 			text: "The **Weekly review** command walks you through the reviews due, **Tend fresh ideas**, and any track with no next task.",
 			mock: (el) => {
 				el.createDiv({ cls: "vaultmate-guide-command", text: "VaultMate: Weekly review" });
-				el.createDiv({ cls: "vaultmate-guide-notice", text: weeklySummary({ reviews: 1, ideas: 3, tracks: 1, otherProjects: 0, stopped: false }) });
+				el.createDiv({ cls: "vaultmate-guide-notice", text: weeklySummary({ reviews: 1, ideas: 3, inbox: 0, stale: 0, tracks: 1, otherProjects: 0, stopped: false }) });
 			},
 		},
 		{

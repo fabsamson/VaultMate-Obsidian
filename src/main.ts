@@ -8,6 +8,7 @@ import { IdeasFeature } from "./features/ideas/ideas";
 import { JournalFeature } from "./features/journal/journal";
 import { LocationFeature } from "./features/location/location";
 import { ProjectsFeature } from "./features/projects/projects";
+import { registerQuickSetup } from "./features/quick-setup/quick-setup";
 import { registerWeeklyReview } from "./features/weekly-review/weekly-command";
 import { VaultMateSettingTab } from "./settings";
 import { watchInput } from "./ui/focus";
@@ -57,6 +58,7 @@ export default class VaultMatePlugin extends Plugin {
 		registerPeriodicLinks(this);
 		this.context.register();
 		registerWeeklyReview(this);
+		registerQuickSetup(this);
 		this.app.workspace.onLayoutReady(() => void runTagCheck(this));
 		// The pages name the note they work on, so redraw when another note opens.
 		this.registerEvent(this.app.workspace.on("file-open", debounce(() => this.refreshHubs(), 300, true)));

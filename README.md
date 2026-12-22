@@ -106,9 +106,21 @@ The **Weekly review** command goes through the windows you already know, one aft
 
 1. the **Time to judge?** window of each review due (review date today or earlier), oldest first;
 2. **Tend fresh ideas**, over the fresh ideas of the whole vault;
-3. if a project has an In progress track without an open task, the hub opens on the page of the first such project (a notice counts the other projects).
+3. a list of the notes waiting in the **Inbox folder** and of the projects with open work that were not modified for 14 days; open the ones you want, then press **Continue**. Set the folder (empty: no inbox) and the number of days (or Off) in the settings under Weekly review. Projects in an archive folder, or whose `status` or `statut` property says they are done, are left out;
+4. if a project has an In progress track without an open task, the hub opens on the page of the first such project (a notice counts the other projects).
 
 A step with nothing to do is skipped, and so is a feature that is turned off. Closing a window without writing stops the whole session. A notice sums up what was done, for example "Weekly review: 3 reviews done, 4 ideas sorted, 1 track needs a next task."
+
+## Quick setup
+
+The **Quick setup** command adds a set of linked pages for work to the open vault. The pages are written in French. Choose the modules: **Home and Inbox** (always included), **Projects**, **Meetings**, **Zettelkasten**, **Journal and 1:1** (a page that prepares the 1:1 with your manager from what happened since the last one) and **Work computer guide**.
+
+- **Nothing is overwritten:** **What will be written** lists every file before you create anything. A note that already exists is left as it is; run the command again later to add a module.
+- **Folder names** can be changed; links, tables and templates follow. Links and sections about a module you leave out are removed from the pages.
+- **Example notes** (off by default) adds a made-up project with its meetings and notes, all tagged `exemple`.
+- **Fill in the settings** sets the folders and templates of VaultMate, Daily notes and Templater, and turns the `vault-pro` CSS snippet on. A setting that already has a value is kept, except that Templater is set to run on new files.
+
+The pages use the Bases core plugin and the **Tasks** and **Templater** community plugins. The **Check vault setup** command tells what is missing (a plugin, a template, a setting) and how to fix it; it changes nothing.
 
 ## AI actions
 
