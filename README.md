@@ -2,7 +2,7 @@
 
 VaultMate keeps a journal of your decisions and predictions, with review dates, reviews and a track record of how well you judged. It also collects ideas you sort later, moves project tracks from idea to done, and offers optional AI actions that run only when you ask, a place search and suggestions of new connections between notes. Everything is plain Markdown lines in your own notes, it works on desktop and mobile, and your notes stay on your device. It works fully on its own.
 
-Current version: 0.16.0.
+Current version: 0.17.0.
 
 ![Writing a decision, its badge in the note and its review](https://raw.githubusercontent.com/fabsamson/VaultMate-Obsidian/main/docs/media/decision.gif)
 
@@ -245,4 +245,6 @@ Sprites are drawn in the VaultMate Android project (`tools/sprites`). Copy a new
 
 ## Releases
 
-The release workflow runs when you push a Git tag. Before tagging, update `manifest.json` and `versions.json`, commit the version change, and verify the checks above. The tag must exactly match `manifest.json` (for example, `0.1.0`, not `v0.1.0`). The workflow creates a GitHub release with `main.js`, `manifest.json`, and `styles.css` attached.
+Work is merged into `dev`. Merging `dev` into `main` releases the plugin: the release workflow runs the checks, creates the tag and publishes a GitHub release with `main.js`, `manifest.json` and `styles.css` attached.
+
+Before that merge, raise the version on `dev` with `npm version <x.y.z> --no-git-tag-version`, which updates every file that names it, and commit. CI fails on a pull request to `main` whose version is already released. Do not push tags by hand.

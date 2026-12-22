@@ -23,3 +23,17 @@ jobs:
       - run: npm run build
       - name: Verify release assets
         run: test -f main.js && test -f manifest.json && test -f styles.css
+      - name: Verify the version files
+        run: node scripts/check-version.mjs
+      - name: Verify that a merge into main has a new version
+        if: github.base_ref == 'main'
+        shell: bash
+        run: |
+          VERSION=$(node scripts/check-version.mjs)
+          CODE=0
+          git ls-remote --exit-code --tags origin "refs/tags/$VERSION" > /dev/null || CODE=$?
+          if [ "$CODE" = 0 ]; then
+            echo "::error::Version $VERSION is already released. Run: npm version <x.y.z> --no-git-tag-version"
+            exit 1
+          fi
+          test "$CODE" = 2

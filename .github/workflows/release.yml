@@ -1,14 +1,19 @@
 name: Release plugin
 
+# A merge into main releases the version of manifest.json, unless that version is already released.
 on:
   push:
-    tags:
-      - "*"
+    branches:
+      - main
 
 permissions:
   contents: write
   attestations: write
   id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -19,29 +24,41 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
-      - run: npm run check
-      - run: npm run lint
-      - run: npm test
-      - run: npm run build
-      - name: Verify release version
+      - name: Find the version to release
+        id: version
         shell: bash
         run: |
-          VERSION=$(node -p "require('./manifest.json').version")
-          test "$GITHUB_REF_NAME" = "$VERSION"
-      - name: Attest main.js
+          VERSION=$(node scripts/check-version.mjs)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          # Exit code 2: the tag does not exist. Any other failure stops the job.
+          CODE=0
+          git ls-remote --exit-code --tags origin "refs/tags/$VERSION" > /dev/null || CODE=$?
+          if [ "$CODE" = 2 ]; then
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          elif [ "$CODE" = 0 ]; then
+            echo "new=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Version $VERSION is already released: nothing was published. Raise the version to release this merge."
+          else
+            exit "$CODE"
+          fi
+      - if: steps.version.outputs.new == 'true'
+        run: |
+          npm ci
+          npm run check
+          npm run lint
+          npm test
+          npm run build
+      - name: Attest the release files
+        if: steps.version.outputs.new == 'true'
         uses: actions/attest@v4
         with:
-          subject-path: main.js
-      - name: Attest manifest.json
-        uses: actions/attest@v4
-        with:
-          subject-path: manifest.json
-      - name: Attest styles.css
-        uses: actions/attest@v4
-        with:
-          subject-path: styles.css
+          subject-path: |
+            main.js
+            manifest.json
+            styles.css
       - name: Create GitHub release
+        if: steps.version.outputs.new == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" main.js manifest.json styles.css --verify-tag --title "VaultMate $GITHUB_REF_NAME" --generate-notes
+          VERSION: ${{ steps.version.outputs.version }}
+        run: gh release create "$VERSION" main.js manifest.json styles.css --target "$GITHUB_SHA" --title "VaultMate $VERSION" --generate-notes
