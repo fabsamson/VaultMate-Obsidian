@@ -9,7 +9,7 @@ import type VaultMatePlugin from "./main";
 /** Settings stored as a list but edited as comma-separated text. */
 const LIST_KEYS = new Set(["context.excludedFolders", "context.peopleProperties"]);
 /** Settings stored as a number but edited in a dropdown, which holds text. */
-const NUMBER_KEYS = new Set(["context.maxConnections"]);
+const NUMBER_KEYS = new Set(["context.maxConnections", "weekly.staleDays"]);
 
 /** Controls use `feature.name` keys (`journal.enabled`), which map to the nested settings object. */
 export class VaultMateSettingTab extends PluginSettingTab {
@@ -167,6 +167,22 @@ export class VaultMateSettingTab extends PluginSettingTab {
 							placeholder: "prediction",
 							validate: (value) => validateTag(value) ?? validateDistinctTags(journal.decisionTag, value) ?? validateDistinctIdeaTag(ideas.tag, value),
 						},
+					},
+				],
+			},
+			{
+				type: "group",
+				heading: "Weekly review",
+				items: [
+					{
+						name: "Inbox folder",
+						desc: "The weekly review lists the notes waiting in this folder. Leave empty to skip the inbox.",
+						control: { type: "text", key: "weekly.inboxFolder", placeholder: "No inbox" },
+					},
+					{
+						name: "Projects without news",
+						desc: "The weekly review lists the active projects that were not modified for this long.",
+						control: { type: "dropdown", key: "weekly.staleDays", options: { "0": "Off", "7": "7 days", "14": "14 days", "30": "30 days" } },
 					},
 				],
 			},
@@ -334,6 +350,7 @@ export class VaultMateSettingTab extends PluginSettingTab {
 		if (!settings) return;
 		if (NUMBER_KEYS.has(key)) settings[name] = Number(value);
 		else if (key === "projects.tag" && typeof value === "string") settings[name] = cleanProjectTag(value);
+		else if (key === "weekly.inboxFolder" && typeof value === "string") settings[name] = cleanFolderPath(value);
 		else if (key === "ideas.seedSubtag" && typeof value === "string") settings[name] = cleanSeedSubtag(value);
 		else settings[name] = LIST_KEYS.has(key) && typeof value === "string" ? parseList(value).map(key === "context.excludedFolders" ? cleanFolderPath : (item) => item).filter((item) => item !== "") : value;
 		await this.plugin.saveSettings();

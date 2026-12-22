@@ -3093,3 +3093,54 @@ body:not(.is-mobile) .modal-container.vaultmate-modal-top > .modal {
 	overflow-wrap: anywhere;
 	white-space: normal;
 }
+
+/* Quick setup, Check vault setup and the lists of the Weekly review. */
+.vaultmate-setup-module {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--size-4-2);
+	padding: var(--size-4-2) 0;
+	cursor: pointer;
+}
+
+.vaultmate-setup-module input[type="checkbox"] {
+	flex: none;
+	margin-top: var(--size-2-1);
+}
+
+.vaultmate-setup-paths {
+	margin: var(--size-4-1) 0 var(--size-4-3);
+	font-size: var(--font-ui-small);
+	overflow-wrap: anywhere;
+}
+
+.vaultmate-setup-error {
+	color: var(--vaultmate-text);
+	font-weight: 700;
+}
+
+.vaultmate-setup-list,
+.vaultmate-setup-checks {
+	margin: var(--size-4-2) 0;
+	padding: 0;
+	list-style: none;
+}
+
+.vaultmate-setup-list li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--size-4-2);
+}
+
+.vaultmate-setup-checks li {
+	display: flex;
+	gap: var(--size-4-2);
+	padding: var(--size-4-1) 0;
+	overflow-wrap: anywhere;
+}
+
+.vaultmate-setup-icon {
+	flex: none;
+}

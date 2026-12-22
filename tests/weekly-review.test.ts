@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { dueItems } from "../src/features/journal/journal-line";
 import { parseJournalLine, type JournalTags } from "../src/features/journal/journal-line";
-import { runWeeklyReview, weeklySummary, type WeeklyHost, type WeeklyResult } from "../src/features/weekly-review/weekly-review";
+import { inboxNotes, runWeeklyReview, staleProjects, weeklySummary, type Leftovers, type ProjectNews, type WeeklyHost, type WeeklyResult } from "../src/features/weekly-review/weekly-review";
 
 const TAGS: JournalTags = { decisionTag: "decision", predictionTag: "prediction" };
 const TODAY = new Date(2026, 9, 21);
@@ -20,7 +20,7 @@ describe("dueItems", () => {
 	});
 });
 
-const result = (over: Partial<WeeklyResult>): WeeklyResult => ({ reviews: 0, ideas: 0, tracks: 0, otherProjects: 0, stopped: false, ...over });
+const result = (over: Partial<WeeklyResult>): WeeklyResult => ({ reviews: 0, ideas: 0, inbox: 0, stale: 0, tracks: 0, otherProjects: 0, stopped: false, ...over });
 
 describe("weeklySummary", () => {
 	it("lists what was done", () => {
@@ -42,7 +42,7 @@ interface Fake {
 	log: string[];
 }
 
-function fake(opts: { reviews?: string[]; answers?: ("done" | "cancel")[]; ideas?: number; tend?: [number, boolean]; fix?: { projects: number; tracks: number }; gone?: string[] }): Fake {
+function fake(opts: { reviews?: string[]; answers?: ("done" | "cancel")[]; ideas?: number; tend?: [number, boolean]; fix?: { projects: number; tracks: number }; gone?: string[]; left?: Leftovers[]; goOn?: boolean }): Fake {
 	const log: string[] = [];
 	const answers = [...(opts.answers ?? [])];
 	const host: WeeklyHost<string> = {
@@ -57,6 +57,11 @@ function fake(opts: { reviews?: string[]; answers?: ("done" | "cancel")[]; ideas
 			log.push("tend");
 			closed(...(opts.tend ?? [0, true]));
 		},
+		leftovers: () => Promise.resolve((opts.left && opts.left.length > 1 ? opts.left.shift() : opts.left?.[0]) ?? { inbox: [], stale: [] }),
+		showLeftovers: (left, closed) => {
+			log.push(`left ${left.inbox.length} ${left.stale.length}`);
+			closed(opts.goOn ?? true);
+		},
 		projectsToFix: () => Promise.resolve(opts.fix ?? { projects: 0, tracks: 0 }),
 		showFirstProject: () => {
 			log.push("project");
@@ -69,7 +74,7 @@ function fake(opts: { reviews?: string[]; answers?: ("done" | "cancel")[]; ideas
 describe("runWeeklyReview", () => {
 	it("chains reviews, ideas and the project page", async () => {
 		const { host, log } = fake({ reviews: ["a", "b"], ideas: 3, tend: [3, true], fix: { projects: 2, tracks: 3 } });
-		expect(await runWeeklyReview(host)).toEqual({ reviews: 2, ideas: 3, tracks: 3, otherProjects: 1, stopped: false });
+		expect(await runWeeklyReview(host)).toEqual(result({ reviews: 2, ideas: 3, tracks: 3, otherProjects: 1 }));
 		expect(log).toEqual(["review a", "review b", "tend", "project"]);
 	});
 
@@ -95,5 +100,36 @@ describe("runWeeklyReview", () => {
 		const { host, log } = fake({ reviews: ["a", "b"], gone: ["a"] });
 		expect((await runWeeklyReview(host)).reviews).toBe(1);
 		expect(log).toEqual(["review b"]);
+	});
+
+	it("shows the Inbox and the projects without news, and counts what is left afterwards", async () => {
+		const before: Leftovers = { inbox: ["a.md", "b.md"], stale: [{ path: "p.md", days: 20 }] };
+		const { host, log } = fake({ left: [before, { inbox: ["b.md"], stale: [] }], fix: { projects: 1, tracks: 1 } });
+		expect(await runWeeklyReview(host)).toEqual(result({ inbox: 1, tracks: 1 }));
+		expect(log).toEqual(["left 2 1", "project"]);
+	});
+
+	it("stops when that window is closed", async () => {
+		const { host, log } = fake({ left: [{ inbox: ["a.md"], stale: [] }], goOn: false, fix: { projects: 1, tracks: 1 } });
+		expect(await runWeeklyReview(host)).toEqual(result({ inbox: 1, stopped: true }));
+		expect(log).toEqual(["left 1 0"]);
+	});
+});
+
+describe("inboxNotes", () => {
+	it("lists the notes of the folder, oldest first, without its landing page", () => {
+		const files = [{ path: "01-Inbox/b.md", created: 2 }, { path: "01-Inbox/a.md", created: 1 }, { path: "01-Inbox/Inbox.md", created: 0 }, { path: "01-Inbox/01-Inbox.md", created: 0 }, { path: "01-Inbox2/c.md", created: 0 }];
+		expect(inboxNotes(files, "01-Inbox")).toEqual(["01-Inbox/a.md", "01-Inbox/b.md"]);
+		expect(inboxNotes(files, "")).toEqual([]);
+	});
+});
+
+describe("staleProjects", () => {
+	const DAY = 86_400_000;
+	const project = (path: string, days: number, over: Partial<ProjectNews> = {}): ProjectNews => ({ path, lastActivity: 100 * DAY - days * DAY, open: 1, status: undefined, ...over });
+	it("keeps projects with open work and no change for long enough", () => {
+		const all = [project("a.md", 14), project("b.md", 13), project("c.md", 40), project("d.md", 40, { open: 0 }), project("e.md", 40, { status: "Terminé" }), project("90-Archives/f.md", 40)];
+		expect(staleProjects(all, 14, 100 * DAY)).toEqual([{ path: "c.md", days: 40 }, { path: "a.md", days: 14 }]);
+		expect(staleProjects(all, 0, 100 * DAY)).toEqual([]);
 	});
 });

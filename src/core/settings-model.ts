@@ -122,6 +122,22 @@ export interface FirstRunState {
 	tagCheckDone: boolean;
 }
 
+/** What the Weekly review looks at besides reviews, ideas and tracks. */
+export interface WeeklySettings {
+	/** Folder whose notes wait to be sorted; empty = no Inbox step. */
+	inboxFolder: string;
+	/** An active project not modified for this many days is listed; 0 = no such step. */
+	staleDays: number;
+}
+
+/** What Quick setup imported, so that Check vault setup knows what to look for. */
+export interface QuickSetupState {
+	/** Ids of the imported modules; empty when Quick setup never ran. */
+	modules: string[];
+	/** Top folder of the pro vault -> the folder it was given in this vault, only when it differs. */
+	folders: Record<string, string>;
+}
+
 /** Nested per feature; a feature's settings live under its own key. */
 export interface VaultMateSettings {
 	journal: JournalSettings;
@@ -137,6 +153,8 @@ export interface VaultMateSettings {
 	firstRun: FirstRunState;
 	ui: UiSettings;
 	guides: GuideSettings;
+	weekly: WeeklySettings;
+	quickSetup: QuickSetupState;
 }
 
 export const DEFAULT_SETTINGS: VaultMateSettings = {
@@ -153,6 +171,8 @@ export const DEFAULT_SETTINGS: VaultMateSettings = {
 	firstRun: { tagCheckDone: false },
 	ui: { animations: true, banner: true },
 	guides: { seen: [], autoOpen: true },
+	weekly: { inboxFolder: "", staleDays: 14 },
+	quickSetup: { modules: [], folders: {} },
 };
 
 const TAG_RE = /^[\p{L}\p{N}\p{M}_/-]+$/u;
@@ -326,7 +346,18 @@ export function normalizeSettings(value: unknown): VaultMateSettings {
 	const ctxState = isRecord(value) && isRecord(value.contextState) ? value.contextState : {};
 	const ui = isRecord(value) && isRecord(value.ui) ? value.ui : {};
 	const guides = isRecord(value) && isRecord(value.guides) ? value.guides : {};
+	const weekly = isRecord(value) && isRecord(value.weekly) ? value.weekly : {};
+	const setup = isRecord(value) && isRecord(value.quickSetup) ? value.quickSetup : {};
+	const setupFolders: Record<string, string> = {};
+	for (const [from, to] of Object.entries(isRecord(setup.folders) ? setup.folders : {})) {
+		if (typeof to === "string" && cleanFolderPath(to) !== "") setupFolders[from] = cleanFolderPath(to);
+	}
 	return {
+		weekly: {
+			inboxFolder: typeof weekly.inboxFolder === "string" ? cleanFolderPath(weekly.inboxFolder) : DEFAULT_SETTINGS.weekly.inboxFolder,
+			staleDays: typeof weekly.staleDays === "number" && Number.isInteger(weekly.staleDays) && weekly.staleDays >= 0 ? weekly.staleDays : DEFAULT_SETTINGS.weekly.staleDays,
+		},
+		quickSetup: { modules: stringList(setup.modules, (item) => item) ?? [], folders: setupFolders },
 		guides: {
 			seen: Array.isArray(guides.seen) ? [...new Set(guides.seen.filter((id): id is string => typeof id === "string" && id !== ""))] : [],
 			autoOpen: typeof guides.autoOpen === "boolean" ? guides.autoOpen : DEFAULT_SETTINGS.guides.autoOpen,

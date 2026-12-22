@@ -54,6 +54,8 @@ describe("normalizeSettings", () => {
 			firstRun: { tagCheckDone: true },
 			ui: { animations: false, banner: false },
 			guides: { seen: ["projects", "project"], autoOpen: false },
+			weekly: { inboxFolder: "Inbox", staleDays: 0 },
+			quickSetup: { modules: ["base", "projects"], folders: { "10-Projets": "Work" } },
 		};
 		expect(normalizeSettings(saved)).toEqual(saved);
 	});

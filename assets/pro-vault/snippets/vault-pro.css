@@ -1,0 +1,61 @@
+/* Vault pro : navigation, héros et cartes. Sans ce snippet, les callouts restent lisibles. */
+body {
+  --pro-accent: #3b6ea5;
+  --pro-accent-soft: rgba(59, 110, 165, 0.10);
+  --pro-radius: 10px;
+}
+.theme-dark { --pro-accent: #7aa7d9; --pro-accent-soft: rgba(122, 167, 217, 0.12); }
+
+/* Héros de page */
+.callout[data-callout="pro-hero"] {
+  --callout-color: 59, 110, 165;
+  background: linear-gradient(135deg, var(--pro-accent-soft), transparent 70%);
+  border: 1px solid var(--background-modifier-border);
+  border-left: 4px solid var(--pro-accent);
+  border-radius: var(--pro-radius);
+  padding: 18px 22px;
+}
+.callout[data-callout="pro-hero"] .callout-title { font-size: 1.6em; font-weight: 700; }
+.callout[data-callout="pro-hero"] .callout-icon { display: none; }
+
+/* Barre de navigation : une ligne de liens en pastilles */
+.callout[data-callout="pro-nav"] {
+  background: transparent; border: none; padding: 0; margin: 0 0 1em 0;
+}
+.callout[data-callout="pro-nav"] .callout-title { display: none; }
+.callout[data-callout="pro-nav"] .callout-content p { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.callout[data-callout="pro-nav"] .callout-content p br { display: none; }
+.callout[data-callout="pro-nav"] .internal-link {
+  text-decoration: none; padding: 3px 10px; border-radius: 999px;
+  background: var(--background-secondary); border: 1px solid var(--background-modifier-border);
+  font-size: 0.85em; color: var(--text-normal);
+}
+.callout[data-callout="pro-nav"] .internal-link:hover { background: var(--pro-accent-soft); color: var(--pro-accent); }
+
+/* Grille de tuiles (accueil) : chaque élément de liste devient une tuile */
+.callout[data-callout="pro-grid"] { background: transparent; border: none; padding: 0; }
+.callout[data-callout="pro-grid"] .callout-title { display: none; }
+.callout[data-callout="pro-grid"] ul {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px;
+  padding: 0; margin: 0; list-style: none;
+}
+.callout[data-callout="pro-grid"] li {
+  border: 1px solid var(--background-modifier-border); border-radius: var(--pro-radius);
+  padding: 12px 14px; background: var(--background-secondary); margin: 0;
+}
+.callout[data-callout="pro-grid"] li::before, .callout[data-callout="pro-grid"] li .list-bullet { display: none; }
+.callout[data-callout="pro-grid"] li .internal-link { font-weight: 600; text-decoration: none; display: block; font-size: 1.05em; }
+.callout[data-callout="pro-grid"] li:hover { border-color: var(--pro-accent); }
+
+/* Panneaux de section */
+.callout[data-callout="pro-panel"] {
+  --callout-color: 59, 110, 165;
+  border: 1px solid var(--background-modifier-border); border-radius: var(--pro-radius);
+  background: var(--background-primary-alt);
+}
+.callout[data-callout="pro-tip"] { --callout-color: 96, 140, 90; --callout-icon: lucide-lightbulb; }
+.callout[data-callout="pro-flow"] { --callout-color: 140, 100, 170; --callout-icon: lucide-git-branch; }
+
+/* Pages larges pour les tableaux de bord */
+.pro-dashboard { --file-line-width: 1100px; }
+.pro-dashboard .bases-view { font-size: 0.92em; }

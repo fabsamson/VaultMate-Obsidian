@@ -2,6 +2,8 @@ import esbuild from "esbuild";
 import process from "node:process";
 import { builtinModules } from "node:module";
 
+import { proVaultPlugin } from "./scripts/pro-vault.mjs";
+
 const production = process.argv[2] === "production";
 const context = await esbuild.context({
 	entryPoints: ["src/main.ts"],
@@ -24,6 +26,7 @@ const context = await esbuild.context({
 	],
 	// Releases ship only main.js, manifest.json and styles.css, so the pixel sprites are inlined.
 	loader: { ".png": "dataurl" },
+	plugins: [proVaultPlugin()],
 	format: "cjs",
 	target: "es2021",
 	logLevel: "info",
